@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temple Run - Accessible Endless Runner</title>
+    <style>
+        /* CSS Styling */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .panel {
+            background-color: #2d2d2d;
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid #ff9800;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        h1 {
+            color: #ff9800;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .note-text {
+            color: #ffb74d;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #ff9800;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background-color: #424242;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: 2px solid #ff9800;
+        }
+
+        .btn {
+            font-size: 1.4rem;
+            padding: 15px 30px;
+            background-color: #ff9800;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.4);
+            transition: transform 0.2s, background-color 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover, .btn:focus {
+            transform: scale(1.05);
+            background-color: #e65100;
+            outline: 3px solid #ffffff;
+        }
+
+        .btn-secondary {
+            font-size: 1.2rem;
+            padding: 12px 24px;
+            background-color: #555;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover, .btn-secondary:focus {
+            background-color: #777;
+        }
+
+        .btn-container {
+            margin-top: 20px;
+        }
+
+        .playing {
+            background-color: #4caf50 !important;
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4) !important;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+    <!-- सुधार: फोन ब्राउज़र के लिए सही और स्थिर फायरबेस क्रेडेंशियल्स स्क्रिप्ट -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <!-- SECTION 1: Welcome Screen -->
+        <div id="welcome-panel" class="panel">
+            <h1>Welcome to Accessible Endless Runner: Temple Run</h1>
+            <p>Experience the special <strong>Audio Version</strong> inspired by the world-famous game <strong>"Temple Run"</strong>, loved by millions of players worldwide.</p>
+            <p>This game is specifically  designed for web browsers, featuring an innovative gesture control system that allows you to easily guide and move your character using diverse audio cues and responses.</p>
+            <p class="note-text">If you are a new user, please Register first. If you already have an account, please Login to retrieve your high scores and game progress.</p>
+            <div class="btn-container">
+                <button id="go-to-login-btn" class="btn">Login</button>
+                <button id="go-to-register-btn" class="btn">Register</button>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Login Form Screen -->
+        <div id="login-panel" class="panel hidden">
+            <h1>Player Login</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter your password">
+                </div>
+                <div class="btn-container">
+                    <button type="submit" id="login-submit-btn" class="btn">Submit & Login</button>
+                    <button type="button" id="back-from-login" class="btn btn-secondary">Back</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SECTION 3: Register Form Screen -->
+        <div id="register-panel" class="panel hidden">
+            <h1>Create Account</h1>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="reg-username">Choose Username</label>
+                    <input type="text" id="reg-username" required placeholder="Create a unique username">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Create Password</label>
+                    <input type="password" id="reg-password" required placeholder="Create a strong password">
+                </div>
+                <div class="btn-container">
+                    <button type="submit" id="register-submit-btn" class="btn">Submit & Register</button>
+                    <button type="button" id="back-from-reg" class="btn btn-secondary">Back</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- SECTION 4: Game Play Panel -->
+        <div id="game-play-panel" class="panel hidden">
+            <h1>Welcome, <span id="player-display-name" style="color: #ff9800;">Player</span>!</h1>
+            <p>Your account is connected successfully. Press the button below to start the game.</p>
+            <div class="btn-container">
+                <button id="play-game-btn" class="btn">Play Temple Run</button>
+            </div>
+        </div>
+
+        <!-- Audio Element for background music -->
+        <audio id="bg-music" src="gamesound/gamestart.mp3" loop></audio>
+    </div>
+
+    <script>
+        // --- फायरबेस कॉन्फ़िगरेशन ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyAnRuZS2z381NaqP1bgpCgO6MIEQuzRxlc",
+          authDomain: "audio-temple-run.firebaseapp.com",
+          projectId: "audio-temple-run",
+          storageBucket: "audio-temple-run.firebasestorage.app",
+          messagingSenderId: "407901086182",
+          appId: "1:407901086182:web:366ba5af630e64fdfd7627",
+          measurementId: "G-62KH1P70JS"
+        };
+
+        // Initialize Firebase सुरक्षित तरीके से
+        let db;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+        } catch (e) {
+            alert("फायरबेस लोड होने में दिक्कत आ रही है: " + e.message);
+        }
+
+        // DOM Elements
+        const welcomePanel = document.getElementById('welcome-panel');
+        const loginPanel = document.getElementById('login-panel');
+         const registerPanel = document.getElementById('register-panel');
+        const gamePlayPanel = document.getElementById('game-play-panel');
+        
+        const goToLoginBtn = document.getElementById('go-to-login-btn');
+        const goToRegisterBtn = document.getElementById('go-to-register-btn');
+        const backFromLogin = document.getElementById('back-from-login');
+        const backFromReg = document.getElementById('back-from-reg');
+        
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const playGameBtn = document.getElementById('play-game-btn');
+        const playerNameDisplay = document.getElementById('player-display-name');
+        const bgMusic = document.getElementById('bg-music');
+
+        // --- Navigation ---
+        goToLoginBtn.addEventListener('click', () => {
+            welcomePanel.classList.add('hidden');
+            loginPanel.classList.remove('hidden');
+        });
+
+        goToRegisterBtn.addEventListener('click', () => {
+            welcomePanel.classList.add('hidden');
+            registerPanel.classList.remove('hidden');
+        });
+
+        backFromLogin.addEventListener('click', () => {
+            loginPanel.classList.add('hidden');
+            welcomePanel.classList.remove('hidden');
+        });
+
+        backFromReg.addEventListener('click', () => {
+            registerPanel.classList.add('hidden');
+            welcomePanel.classList.remove('hidden');
+        });
+
+        // --- रजिस्ट्रेशन लॉजिक (सुधार के साथ) ---
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('register-submit-btn');
+            submitBtn.textContent = "Processing..."; // बटन टेक्स्ट चेंज होगा ताकि पता चले काम हो रहा है
+            
+            const username = document.getElementById('reg-username').value.trim().toLowerCase();
+            const password = document.getElementById('reg-password').value;
+
+            if(!db) {
+                alert("डेटाबेस कनेक्टेड नहीं है। कृपया इंटरनेट चेक करें।");
+                submitBtn.textContent = "Submit & Register";
+                return;
+            }
+
+            db.collection("users").doc(username).get().then((doc) => {
+                if (doc.exists) {
+                    alert("यह यूजरनेम पहले से लिया जा चुका है! कृपया दूसरा चुनें।");
+                    submitBtn.textContent = "Submit & Register";
+                } else {
+                    db.collection("users").doc(username).set({
+                        username: username,
+                        password: password,
+                        highScore: 0,
+                        coins: 0
+                    }).then(() => {
+                        alert("अकाउंट सफलतापूर्वक बन गया है!");
+                        showPlayButtonScreen(username);
+                    }).catch((error) => {
+                        alert("डेटा सेव करने में एरर आया: " + error.message);
+                        submitBtn.textContent = "Submit & Register";
+                    });
+                }
+            }).catch((err) => {
+                alert("फायरबेस से डेटा लाने में एरर: " + err.message + "\n\nकृपया सुनिश्चित करें कि आपने फायरबेस में Firestore Database बनाया है और उसके Rules में 'allow read, write: if true;' सेट किया है।");
+                submitBtn.textContent = "Submit & Register";
+            });
+        });
+
+        // --- लॉगिन लॉजिक (सुधार के साथ) ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const loginBtn = document.getElementById('login-submit-btn');
+            loginBtn.textContent = "Checking...";
+            
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            if(!db) {
+                alert("डेटाबेस कनेक्टेड नहीं है।");
+                 loginBtn.textContent = "Submit & Login";
+                return;
+            }
+
+            db.collection("users").doc(username).get().then((doc) => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    if (userData.password === password) {
+                        alert("लॉगिन सफल रहा!");
+                        showPlayButtonScreen(username);
+                    } else {
+                        alert("गलत पासवर्ड! कृपया दोबारा जांचें।");
+                        loginBtn.textContent = "Submit & Login";
+                    }
+                } else {
+                    alert("यह यूजरनेम मौजूद नहीं है! पहले रजिस्टर करें।");
+                    loginBtn.textContent = "Submit & Login";
+                }
+            }).catch((error) => {
+                alert("लॉगिन एरर: " + error.message);
+                loginBtn.textContent = "Submit & Login";
+            });
+        });
+
+        function showPlayButtonScreen(playerUser) {
+            loginPanel.classList.add('hidden');
+            registerPanel.classList.add('hidden');
+            welcomePanel.classList.add('hidden');
+            
+            playerNameDisplay.textContent = playerUser;
+            gamePlayPanel.classList.remove('hidden');
+        }
+
+        // Play music
+        playGameBtn.addEventListener('click', () => {
+            bgMusic.play().then(() => {
+                console.log("Music started successfully!");
+                playGameBtn.textContent = "Music Playing... Game Started!";
+                playGameBtn.classList.add('playing');
+            }).catch((error) => {
+                console.error("Audio playback failed: ", error);
+                alert("म्यूजिक नहीं चल पाया। कृपया जांचें कि 'gamesound/gamestart.mp3' सही जगह पर है।");
+            });
+        });
+     </script>
+</body>
+</html>
